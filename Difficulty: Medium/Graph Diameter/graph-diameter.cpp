@@ -1,33 +1,34 @@
 class Solution {
-  public:
-  vector<vector<int>>adj;
-  int ans=0;
-  int solve(int node,int parent,int size){
-      priority_queue<int,vector<int>,greater<int>>pq;
-      for(auto i:adj[node]){
-          if(i!=parent){
-              pq.push(solve(i,node,size+1));
+  private:
+    pair<int, int> bfs(int node, vector<vector<int>> &adj) {
+      int n = adj.size();
+      int lastEndNode = 0;
+      int distance = 0;
+      vector<bool> visited(n, false);
+      queue<pair<int, int>> q;
+      q.push({node, 0});
+      visited[node] = true;
+
+      while (!q.empty()) {
+        auto it = q.front();
+        q.pop();
+        int v = it.first, steps = it.second;
+        lastEndNode = v;
+        distance = steps;
+        for (int &adjNode : adj[v]) {
+          if (!visited[adjNode]) {
+            visited[adjNode] = true;
+            q.push({adjNode, steps + 1});
           }
-          if(pq.size()>2)pq.pop();
-      }
-      int maxa=0,val=0;
-      while(!pq.empty()){
-          int temp=pq.top();
-          maxa+=temp;
-          val=max(val,temp);
-          pq.pop();
-      }
-      ans=max(maxa,ans);
-      return val+1;
-  }
-    int diameter(int V, vector<vector<int>>& edges) {
-        // Code here
-        adj.resize(V);
-        for(auto &i:edges){
-            adj[i[0]].push_back(i[1]);
-            adj[i[1]].push_back(i[0]);
         }
-        solve(0,-1,0);
-        return ans;
+      }
+      return {lastEndNode, distance};
+    }
+
+  public:
+    int diameter(vector<vector<int>> &adj) {
+      // Code here
+      int lastEndNode = bfs(0, adj).first;
+      return bfs(lastEndNode, adj).second;
     }
 };
